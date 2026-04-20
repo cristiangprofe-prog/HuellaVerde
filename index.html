@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huella Verde</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap');
+
+    :root {
+      --white: #f9faf8;
+      --black: #1a1a1a;
+      --green-dark: #2d6a4f;
+      --green-mid: #52b788;
+      --green-light: #d8f3dc;
+      --blue-dark: #1d3557;
+      --blue-mid: #457b9d;
+      --blue-light: #e8f4f8;
+      --border: #c8e6c9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--white);
+      color: var(--black);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .phone-shell {
+      width: 390px;
+      min-height: 844px;
+      background: var(--white);
+      border-radius: 40px;
+      box-shadow: 0 8px 60px rgba(0,0,0,0.18), 0 0 0 2px #ccc;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      margin: 24px 0;
+    }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      background: var(--green-dark);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px 6px;
+      font-size: 12px;
+      font-family: Arial, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── HEADER ── */
+    .app-header {
+      background: var(--green-dark);
+      padding: 18px 24px 24px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-svg { width: 44px; height: 44px; flex-shrink: 0; }
+    .header-text h1 {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .header-text p {
+      font-size: 11px;
+      opacity: 0.8;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; flex: 1; overflow-y: auto; padding-bottom: 80px; }
+    .screen.active { display: block; }
+
+    /* HOME */
+    .hero-band {
+      background: linear-gradient(135deg, var(--green-light) 0%, var(--blue-light) 100%);
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-band h2 {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 17px;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+    .hero-band p { font-size: 13px; color: #444; line-height: 1.5; }
+
+    .stat-row {
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+    }
+    .stat-card {
+      flex: 1;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(45,106,79,0.07);
+    }
+    .stat-card .icon { font-size: 22px; margin-bottom: 4px; }
+    .stat-card .val {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .stat-card .lbl { font-size: 10px; color: #777; margin-top: 2px; }
+
+    .section-title {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 15px;
+      color: var(--blue-dark);
+      padding: 14px 20px 6px;
+      border-top: 1px solid #eee;
+    }
+
+    .tip-card {
+      margin: 0 20px 12px;
+      background: var(--green-light);
+      border-left: 4px solid var(--green-mid);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--black);
+      line-height: 1.5;
+    }
+    .tip-card strong { color: var(--green-dark); }
+
+    /* ── GUÍA DE RECICLAJE ── */
+    .page-title {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 19px;
+      color: var(--green-dark);
+      padding: 20px 20px 8px;
+    }
+    .page-sub { font-size: 12px; color: #888; padding: 0 20px 14px; }
+
+    .recycle-item {
+      margin: 0 20px 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: white;
+    }
+    .recycle-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      background: white;
+      transition: background 0.2s;
+    }
+    .recycle-header:hover { background: var(--green-light); }
+    .ri-icon { font-size: 26px; }
+    .ri-name { font-size: 14px; font-weight: 600; color: var(--black); flex: 1; }
+    .ri-color {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .ri-arrow { color: #aaa; font-size: 12px; }
+    .recycle-body {
+      display: none;
+      padding: 0 16px 14px;
+      font-size: 13px;
+      color: #555;
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+    }
+    .recycle-body.open { display: block; }
+    .recycle-body ul { padding-left: 16px; margin-top: 6px; }
+    .recycle-body li { margin-bottom: 3px; }
+
+    /* ── MAPA PUNTOS VERDES ── */
+    .map-placeholder {
+      margin: 16px 20px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      height: 180px;
+      background: linear-gradient(160deg, #d8f3dc 0%, #e8f4f8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--green-dark);
+      font-size: 13px;
+    }
+    .map-icon { font-size: 38px; }
+
+    .punto-item {
+      margin: 10px 20px 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .punto-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--green-mid);
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .punto-dot.blue { background: var(--blue-mid); }
+    .punto-info h4 { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .punto-info p { font-size: 11px; color: #888; }
+    .punto-dist {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--blue-mid);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ── RECORDATORIOS ── */
+    .reminder-item {
+      margin: 0 20px 10px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .rem-icon { font-size: 26px; }
+    .rem-info { flex: 1; }
+    .rem-info h4 { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .rem-info p { font-size: 11px; color: #888; }
+    .rem-toggle {
+      width: 38px; height: 21px;
+      border-radius: 11px;
+      background: var(--green-mid);
+      position: relative;
+      cursor: pointer;
+      border: none;
+      flex-shrink: 0;
+    }
+    .rem-toggle::after {
+      content: '';
+      position: absolute;
+      width: 17px; height: 17px;
+      border-radius: 50%;
+      background: white;
+      top: 2px; right: 2px;
+      transition: right 0.2s;
+    }
+    .rem-toggle.off { background: #ccc; }
+    .rem-toggle.off::after { right: 19px; }
+
+    /* ── HUELLA ECOLÓGICA ── */
+    .calc-section { padding: 14px 20px 0; }
+    .calc-label { font-size: 13px; color: #555; margin-bottom: 6px; }
+    .calc-input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .calc-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: Arial, sans-serif;
+    }
+    .calc-input:focus { border-color: var(--green-mid); }
+    .calc-unit { font-size: 12px; color: #999; white-space: nowrap; }
+
+    .calc-btn {
+      display: block;
+      width: calc(100% - 40px);
+      margin: 10px 20px 0;
+      background: var(--green-dark);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 14px;
+      font-family: Arial, sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
+    }
+    .calc-btn:hover { background: var(--green-mid); }
+
+    .result-box {
+      margin: 14px 20px 0;
+      background: var(--green-light);
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-box h3 {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 16px;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+    .result-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid #b7e4c7; }
+    .result-row:last-child { border: none; }
+    .result-total {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue-dark);
+      text-align: center;
+    }
+
+    /* ── COMUNIDAD ── */
+    .news-item {
+      margin: 0 20px 10px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .news-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+    .tag-muni { background: #e3f2fd; color: var(--blue-dark); }
+    .tag-camp { background: var(--green-light); color: var(--green-dark); }
+    .tag-news { background: #fff3e0; color: #e65100; }
+    .news-body { padding: 12px 14px; }
+    .news-body h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .news-body p { font-size: 12px; color: #777; line-height: 1.5; }
+    .news-date { font-size: 10px; color: #bbb; margin-top: 6px; }
+
+    .join-btn {
+      display: block;
+      margin: 14px 20px 0;
+      background: var(--blue-mid);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      font-family: Arial, sans-serif;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .join-btn:hover { background: var(--blue-dark); }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.07);
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 10px 4px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-radius: 0;
+    }
+    .nav-btn:hover { background: var(--green-light); }
+    .nav-btn .nav-icon { font-size: 20px; }
+    .nav-btn .nav-label { font-size: 9px; color: #888; font-family: Arial, sans-serif; letter-spacing: 0.3px; text-align: center; line-height: 1.2; }
+    .nav-btn.active .nav-label { color: var(--green-dark); font-weight: 700; }
+    .nav-btn.active .nav-icon { filter: none; }
+    .nav-btn.active { background: var(--green-light); }
+
+    /* Scrollbar */
+    .screen::-webkit-scrollbar { width: 4px; }
+    .screen::-webkit-scrollbar-track { background: transparent; }
+    .screen::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="phone-shell">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <svg class="logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Hands -->
+      <path d="M8 30 Q10 22 14 20 Q17 19 18 24 L20 34" stroke="white" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M36 30 Q34 22 30 20 Q27 19 26 24 L24 34" stroke="white" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M18 34 Q22 36 26 34" stroke="white" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <!-- Globe -->
+      <circle cx="22" cy="24" r="8" stroke="white" stroke-width="1.5" fill="rgba(255,255,255,0.12)"/>
+      <path d="M14 24 Q18 21 22 24 Q26 27 30 24" stroke="white" stroke-width="1" fill="none"/>
+      <path d="M22 16 Q20 20 22 24 Q24 28 22 32" stroke="white" stroke-width="1" fill="none"/>
+      <!-- Sprout -->
+      <line x1="22" y1="16" x2="22" y2="10" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M22 13 Q19 10 17 11 Q19 14 22 13Z" stroke="white" stroke-width="1" fill="rgba(255,255,255,0.3)"/>
+      <path d="M22 11 Q25 8 27 9 Q25 12 22 11Z" stroke="white" stroke-width="1" fill="rgba(255,255,255,0.3)"/>
+    </svg>
+    <div class="header-text">
+      <h1>Huella Verde</h1>
+      <p>Cuidá el planeta · Cada acción cuenta</p>
+    </div>
+  </div>
+
+  <!-- ─────────────────── SCREEN: INICIO ─────────────────── -->
+  <div class="screen active" id="screen-home">
+    <div class="hero-band">
+      <h2>¡Hola! Bienvenido/a 🌱</h2>
+      <p>Pequeñas acciones generan grandes cambios. Conocé tu impacto ambiental y unite a la comunidad.</p>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="icon">♻️</div>
+        <div class="val">12</div>
+        <div class="lbl">días reciclando</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">💧</div>
+        <div class="val">340 L</div>
+        <div class="lbl">agua ahorrada</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">🌿</div>
+        <div class="val">5 kg</div>
+        <div class="lbl">residuos menos</div>
+      </div>
+    </div>
+
+    <div class="section-title">Consejo del día</div>
+    <div class="tip-card">
+      <strong>💡 Reducí el plástico:</strong> Llevar tu propia bolsa al supermercado evita el uso de hasta <strong>500 bolsas plásticas por año</strong>. ¡Un gesto simple con gran impacto!
+    </div>
+
+    <div class="section-title">¿Sabías que…?</div>
+    <div class="tip-card">
+      🌊 Cada año se arrojan <strong>8 millones de toneladas</strong> de plástico al océano. Con tus decisiones diarias podés ser parte del cambio.
+    </div>
+
+    <div class="section-title">Tu impacto en la comunidad</div>
+    <div class="tip-card">
+      🏘️ <strong>247 vecinos</strong> ya usan Huella Verde en tu zona. Juntos lograron limpiar 3 plazas y plantar 40 árboles este mes.
+    </div>
+  </div>
+
+  <!-- ─────────────────── SCREEN: GUÍA RECICLAJE ─────────────────── -->
+  <div class="screen" id="screen-guia">
+    <div class="page-title">Guía de Reciclaje</div>
+    <div class="page-sub">Tocá cada material para ver cómo reciclarlo correctamente.</div>
+
+    <div class="recycle-item">
+      <div class="recycle-header" onclick="toggleRecycle(this)">
+        <span class="ri-icon">📄</span>
+        <span class="ri-name">Papel y Cartón</span>
+        <span class="ri-color" style="background:#64b5f6"></span>
+        <span class="ri-arrow">▼</span>
+      </div>
+      <div class="recycle-body">
+        <strong>¿Qué incluye?</strong>
+        <ul>
+          <li>Periódicos, revistas, hojas de cuaderno</li>
+          <li>Cajas de cartón, embalajes</li>
+          <li>Bolsas de papel</li>
+        </ul>
+        <br><strong>¿Cómo hacerlo?</strong><br>
+        Asegurate de que esté seco y limpio. Aplastá las cajas para ahorrar espacio. Retirá grapas o cintas adhesivas si es posible.
+        <br><br><em style="color:var(--green-dark)">🔵 Contenedor azul</em>
+      </div>
+    </div>
+
+    <div class="recycle-item">
+      <div class="recycle-header" onclick="toggleRecycle(this)">
+        <span class="ri-icon">🍾</span>
+        <span class="ri-name">Vidrio</span>
+        <span class="ri-color" style="background:#81c784"></span>
+        <span class="ri-arrow">▼</span>
+      </div>
+      <div class="recycle-body">
+        <strong>¿Qué incluye?</strong>
+        <ul>
+          <li>Botellas, frascos y tarros</li>
+          <li>Vidrio de ventana (punto especial)</li>
+        </ul>
+        <br><strong>¿Cómo hacerlo?</strong><br>
+        Enjuagá los envases antes de tirarlo. No mezcles con cerámica ni espejos. Retirá tapas metálicas.
+        <br><br><em style="color:var(--green-dark)">🟢 Contenedor verde</em>
+      </div>
+    </div>
+
+    <div class="recycle-item">
+      <div class="recycle-header" onclick="toggleRecycle(this)">
+        <span class="ri-icon">🥤</span>
+        <span class="ri-name">Plástico</span>
+        <span class="ri-color" style="background:#ffcc02"></span>
+        <span class="ri-arrow">▼</span>
+      </div>
+      <div class="recycle-body">
+        <strong>¿Qué incluye?</strong>
+        <ul>
+          <li>Botellas PET, envases de shampoo</li>
+          <li>Bolsas, film, packaging</li>
+          <li>Tupperware sin uso</li>
+        </ul>
+        <br><strong>¿Cómo hacerlo?</strong><br>
+        Enjuagá los envases. Aplastá para reducir volumen. Revisá el número de reciclaje en la base (♻️1–7).
+        <br><br><em style="color:var(--green-dark)">🟡 Contenedor amarillo</em>
+      </div>
+    </div>
+
+    <div class="recycle-item">
+      <div class="recycle-header" onclick="toggleRecycle(this)">
+        <span class="ri-icon">🔩</span>
+        <span class="ri-name">Metal y Latas</span>
+        <span class="ri-color" style="background:#b0bec5"></span>
+        <span class="ri-arrow">▼</span>
+      </div>
+      <div class="recycle-body">
+        <strong>¿Qué incluye?</strong>
+        <ul>
+          <li>Latas de aluminio (gaseosas, conservas)</li>
+          <li>Aerosoles vacíos</li>
+          <li>Electrodomésticos pequeños (punto especial)</li>
+        </ul>
+        <br><strong>¿Cómo hacerlo?</strong><br>
+        Aplastá las latas para ahorrar espacio. Asegurate que estén vacías y limpias. Evitá mezclarlas con pilas o baterías.
+        <br><br><em style="color:var(--green-dark)">⚪ Contenedor gris</em>
+      </div>
+    </div>
+
+    <div class="recycle-item">
+      <div class="recycle-header" onclick="toggleRecycle(this)">
+        <span class="ri-icon">🍂</span>
+        <span class="ri-name">Orgánicos</span>
+        <span class="ri-color" style="background:#a5d6a7"></span>
+        <span class="ri-arrow">▼</span>
+      </div>
+      <div class="recycle-body">
+        <strong>¿Qué incluye?</strong>
+        <ul>
+          <li>Restos de frutas, verduras y cáscaras</li>
+          <li>Yerba, té, café molido</li>
+          <li>Poda de jardín</li>
+        </ul>
+        <br><strong>¿Cómo hacerlo?</strong><br>
+        Pueden ir a compost casero o contenedor orgánico. No mezcles con aceites ni lácteos. Usá bolsas compostables.
+        <br><br><em style="color:var(--green-dark)">🟤 Contenedor marrón</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── SCREEN: MAPA ─────────────────── -->
+  <div class="screen" id="screen-mapa">
+    <div class="page-title">Puntos Verdes</div>
+    <div class="page-sub">Lugares cercanos para reciclar y desechar residuos.</div>
+
+    <div class="map-placeholder">
+      <div class="map-icon">🗺️</div>
+      <span>Activá tu ubicación para ver el mapa</span>
+      <button onclick="this.parentElement.innerHTML='<div style=\'font-size:28px\'>📍</div><span>Ubicación activada</span><span style=\'font-size:11px;color:#888\'>3 puntos verdes cerca tuyo</span>'" style="margin-top:6px;background:var(--green-dark);color:white;border:none;border-radius:10px;padding:7px 16px;font-size:12px;cursor:pointer;font-family:Arial">Activar GPS</button>
+    </div>
+
+    <div class="section-title" style="margin-top:4px">Puntos cercanos</div>
+
+    <div class="punto-item">
+      <div class="punto-dot"></div>
+      <div class="punto-info">
+        <h4>♻️ Centro de Reciclaje Municipal</h4>
+        <p>Av. San Martín 1240 · Abierto Lu–Vi 8–18h</p>
+        <p style="font-size:11px;color:var(--green-mid);margin-top:3px">Acepta: papel, plástico, vidrio, metal</p>
+      </div>
+      <span class="punto-dist">0.8 km</span>
+    </div>
+
+    <div class="punto-item">
+      <div class="punto-dot"></div>
+      <div class="punto-info">
+        <h4>🔋 Punto RAEE (electrónicos)</h4>
+        <p>Supermercado Central · Planta baja</p>
+        <p style="font-size:11px;color:var(--green-mid);margin-top:3px">Acepta: pilas, electrónicos, cables</p>
+      </div>
+      <span class="punto-dist">1.2 km</span>
+    </div>
+
+    <div class="punto-item">
+      <div class="punto-dot blue"></div>
+      <div class="punto-info">
+        <h4>🌿 Punto Verde Barrial</h4>
+        <p>Plaza Belgrano · Esquina norte</p>
+        <p style="font-size:11px;color:var(--blue-mid);margin-top:3px">Acepta: ropa usada, libros, juguetes</p>
+      </div>
+      <span class="punto-dist">1.5 km</span>
+    </div>
+
+    <div class="punto-item">
+      <div class="punto-dot"></div>
+      <div class="punto-info">
+        <h4>🫙 Contenedor de Vidrio</h4>
+        <p>Calle Italia y Moreno</p>
+        <p style="font-size:11px;color:var(--green-mid);margin-top:3px">Acepta: vidrio limpio únicamente</p>
+      </div>
+      <span class="punto-dist">2.1 km</span>
+    </div>
+  </div>
+
+  <!-- ─────────────────── SCREEN: RECORDATORIOS ─────────────────── -->
+  <div class="screen" id="screen-recordatorios">
+    <div class="page-title">Recordatorios Ecológicos</div>
+    <div class="page-sub">Activá los avisos que querés recibir.</div>
+
+    <div class="reminder-item">
+      <span class="rem-icon">🗑️</span>
+      <div class="rem-info">
+        <h4>Sacar la basura</h4>
+        <p>Lunes, miércoles y viernes · 20:00 h</p>
+      </div>
+      <button class="rem-toggle" onclick="this.classList.toggle('off')"></button>
+    </div>
+
+    <div class="reminder-item">
+      <span class="rem-icon">♻️</span>
+      <div class="rem-info">
+        <h4>Día de reciclaje</h4>
+        <p>Martes y jueves · 18:00 h</p>
+      </div>
+      <button class="rem-toggle" onclick="this.classList.toggle('off')"></button>
+    </div>
+
+    <div class="reminder-item">
+      <span class="rem-icon">💡</span>
+      <div class="rem-info">
+        <h4>Reducir consumo eléctrico</h4>
+        <p>Todos los días · 22:00 h</p>
+      </div>
+      <button class="rem-toggle off" onclick="this.classList.toggle('off')"></button>
+    </div>
+
+    <div class="reminder-item">
+      <span class="rem-icon">💧</span>
+      <div class="rem-info">
+        <h4>Ahorro de agua</h4>
+        <p>Mañana y tarde · 8:00 y 14:00 h</p>
+      </div>
+      <button class="rem-toggle off" onclick="this.classList.toggle('off')"></button>
+    </div>
+
+    <div class="reminder-item">
+      <span class="rem-icon">🌱</span>
+      <div class="rem-info">
+        <h4>Regar las plantas</h4>
+        <p>Todos los días · 7:30 h</p>
+      </div>
+      <button class="rem-toggle" onclick="this.classList.toggle('off')"></button>
+    </div>
+
+    <div class="reminder-item">
+      <span class="rem-icon">🛍️</span>
+      <div class="rem-info">
+        <h4>Llevar bolsa reutilizable</h4>
+        <p>Antes de salir de compras</p>
+      </div>
+      <button class="rem-toggle" onclick="this.classList.toggle('off')"></button>
+    </div>
+  </div>
+
+  <!-- ─────────────────── SCREEN: HUELLA ─────────────────── -->
+  <div class="screen" id="screen-huella">
+    <div class="page-title">Tu Huella Ecológica</div>
+    <div class="page-sub">Calculá cuánto contaminás por día.</div>
+
+    <div class="calc-section">
+      <div class="calc-label">💧 ¿Cuántos litros de agua usás por día?</div>
+      <div class="calc-input-row">
+        <input class="calc-input" id="inp-agua" type="number" placeholder="Ej: 150" min="0">
+        <span class="calc-unit">litros/día</span>
+      </div>
+
+      <div class="calc-label">⚡ ¿Cuántos kWh de electricidad consumís por mes?</div>
+      <div class="calc-input-row">
+        <input class="calc-input" id="inp-energia" type="number" placeholder="Ej: 200" min="0">
+        <span class="calc-unit">kWh/mes</span>
+      </div>
+
+      <div class="calc-label">🗑️ ¿Cuántos kg de residuos generás por semana?</div>
+      <div class="calc-input-row">
+        <input class="calc-input" id="inp-residuos" type="number" placeholder="Ej: 5" min="0">
+        <span class="calc-unit">kg/semana</span>
+      </div>
+
+      <div class="calc-label">🚗 ¿Cuántos km manejás o viajás por día?</div>
+      <div class="calc-input-row">
+        <input class="calc-input" id="inp-transporte" type="number" placeholder="Ej: 30" min="0">
+        <span class="calc-unit">km/día</span>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calcularHuella()">Calcular mi huella 🌍</button>
+
+    <div class="result-box" id="result-box">
+      <h3>📊 Tu resultado mensual</h3>
+      <div class="result-row"><span>💧 Agua</span><span id="res-agua">—</span></div>
+      <div class="result-row"><span>⚡ Energía</span><span id="res-energia">—</span></div>
+      <div class="result-row"><span>🗑️ Residuos</span><span id="res-residuos">—</span></div>
+      <div class="result-row"><span>🚗 Transporte</span><span id="res-transporte">—</span></div>
+      <div class="result-total" id="res-total">—</div>
+      <div id="res-consejo" style="margin-top:10px;font-size:12px;color:#555;line-height:1.5"></div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── SCREEN: COMUNIDAD ─────────────────── -->
+  <div class="screen" id="screen-comunidad">
+    <div class="page-title">Comunidad</div>
+    <div class="page-sub">Avisos municipales, campañas y noticias locales.</div>
+
+    <div class="news-item">
+      <div class="news-body">
+        <span class="news-tag tag-muni">Municipal</span>
+        <h4>📢 Nuevo cronograma de recolección</h4>
+        <p>El municipio modifica los horarios de recolección de residuos a partir del 1° de mayo. Revisá los nuevos días para tu barrio.</p>
+        <div class="news-date">18 de abril · Municipalidad</div>
+      </div>
+    </div>
+
+    <div class="news-item">
+      <div class="news-body">
+        <span class="news-tag tag-camp">Campaña</span>
+        <h4>🌳 Gran jornada de plantación de árboles</h4>
+        <p>Este sábado 27 de abril a las 9h en el Parque Central. Traé guantes y ganas de participar. ¡Cupos limitados!</p>
+        <div class="news-date">20 de abril · Eco-vecinos</div>
+      </div>
+    </div>
+
+    <button class="join-btn" onclick="this.textContent='✅ ¡Te anotaste!'">Anotarme a la jornada</button>
+
+    <div class="news-item" style="margin-top:10px">
+      <div class="news-body">
+        <span class="news-tag tag-news">Noticia</span>
+        <h4>🏆 La ciudad reducó un 15% sus residuos en 2025</h4>
+        <p>Gracias a las campañas de concientización y los puntos verdes, los vecinos lograron un hito histórico en gestión ambiental.</p>
+        <div class="news-date">15 de abril · Diario Local</div>
+      </div>
+    </div>
+
+    <div class="news-item">
+      <div class="news-body">
+        <span class="news-tag tag-camp">Campaña</span>
+        <h4>♻️ Feria de intercambio de objetos</h4>
+        <p>Cada segundo domingo del mes en la plaza principal. Traé lo que no usás y llevate algo nuevo sin gastar ni generar residuos.</p>
+        <div class="news-date">12 de abril · Red Vecinal</div>
+      </div>
+    </div>
+
+    <div class="news-item">
+      <div class="news-body">
+        <span class="news-tag tag-muni">Municipal</span>
+        <h4>🔋 Instalación de nuevos puntos RAEE</h4>
+        <p>El municipio inaugura 5 nuevos puntos de recolección de electrónicos y pilas en los barrios Norte, Sur y Centro.</p>
+        <div class="news-date">10 de abril · Municipalidad</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── BOTTOM NAV ─────────────────── -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="goTo('home', this)">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('guia', this)">
+      <span class="nav-icon">♻️</span>
+      <span class="nav-label">Guía</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('mapa', this)">
+      <span class="nav-icon">📍</span>
+      <span class="nav-label">Mapa</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('recordatorios', this)">
+      <span class="nav-icon">🔔</span>
+      <span class="nav-label">Avisos</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('huella', this)">
+      <span class="nav-icon">🌍</span>
+      <span class="nav-label">Huella</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('comunidad', this)">
+      <span class="nav-icon">🏘️</span>
+      <span class="nav-label">Comunidad</span>
+    </button>
+  </nav>
+
+</div><!-- /phone-shell -->
+
+<script>
+  function goTo(id, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    btn.classList.add('active');
+    document.getElementById('screen-' + id).scrollTop = 0;
+  }
+
+  function toggleRecycle(header) {
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+    header.querySelector('.ri-arrow').textContent = body.classList.contains('open') ? '▲' : '▼';
+  }
+
+  function calcularHuella() {
+    const agua = parseFloat(document.getElementById('inp-agua').value) || 0;
+    const energia = parseFloat(document.getElementById('inp-energia').value) || 0;
+    const residuos = parseFloat(document.getElementById('inp-residuos').value) || 0;
+    const transporte = parseFloat(document.getElementById('inp-transporte').value) || 0;
+
+    const aguaMes = agua * 30;
+    const energiaMes = energia;
+    const residuosMes = residuos * 4;
+    const transporteMes = transporte * 30 * 0.21; // kg CO2 aprox
+
+    document.getElementById('res-agua').textContent = aguaMes.toFixed(0) + ' L/mes';
+    document.getElementById('res-energia').textContent = energiaMes.toFixed(0) + ' kWh/mes';
+    document.getElementById('res-residuos').textContent = residuosMes.toFixed(1) + ' kg/mes';
+    document.getElementById('res-transporte').textContent = transporteMes.toFixed(1) + ' kg CO₂/mes';
+
+    const total = aguaMes / 1000 + energiaMes * 0.5 + residuosMes * 0.3 + transporteMes;
+    let nivel, consejo;
+    if (total < 80) {
+      nivel = '🟢 Huella Baja — ¡Excelente!';
+      consejo = '¡Felicitaciones! Tu estilo de vida es muy sostenible. Seguí así e invitá a tu comunidad a sumarse.';
+    } else if (total < 200) {
+      nivel = '🟡 Huella Media — Podés mejorar';
+      consejo = 'Buen comienzo. Intentá reducir el tiempo en la ducha, usar transporte público y separar tus residuos.';
+    } else {
+      nivel = '🔴 Huella Alta — Es momento de actuar';
+      consejo = 'Tu impacto ambiental es considerable. Revisá tu consumo de energía y transporte. Pequeños cambios hacen una gran diferencia.';
+    }
+    document.getElementById('res-total').textContent = nivel;
+    document.getElementById('res-consejo').textContent = '💬 ' + consejo;
+    document.getElementById('result-box').classList.add('show');
+  }
+</script>
+</body>
+</html>
